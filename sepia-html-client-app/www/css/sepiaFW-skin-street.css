@@ -1,0 +1,197 @@
+html {
+	background-image: url(../img/inkSplashAlpha.png);
+	background-color: #e9ebf5;
+}
+#sepiaFW-main-window {
+	color: #000;
+	border-color: #000;
+}
+
+#sepiaFW-pC  { background-color: #000; }
+#sepiaFW-sC  { background-color: #ceff1a; }
+#sepiaFW-sC2 { background-color: #d4d7e6; }
+#sepiaFW-aC  { background-color: #a63a50; }
+#sepiaFW-aC2 { background-color: #3399ff; }
+#sepiaFW-asC { background-color: #ceff1a; }
+#sepiaFW-adC { background-color: gold; }
+
+#sepiaFW-login-box, #sepiaFW-nav-bar, #sepiaFW-chat-controls-form, #sepiaFW-chat-controls-right {
+	background: #000;
+	color: #fff;
+}
+
+#sepiaFW-login-box button {
+	background: #ceff1a;
+	color: #000;
+}
+
+#sepiaFW-main-window button,
+.sepiaFW-touch-device #sepiaFW-main-window button:hover {
+	background: #000;
+	color: #ceff1a;
+}
+.sepiaFW-notouch-device #sepiaFW-main-window button:hover {
+	background: #ceff1a;
+	color: #000;
+}
+/* inverted for menu button */
+#sepiaFW-main-window #sepiaFW-chat-controls-more-btn {
+	background: #ceff1a;
+	color: #000;
+	border-radius: 28px;
+}
+.sepiaFW-notouch-device #sepiaFW-main-window #sepiaFW-chat-controls-more-btn:hover {
+	background: #ffb150;
+	color: #fff;
+}
+#sepiaFW-chat-controls #sepiaFW-chat-controls-vertical-btn {
+	border: 2px solid #999;
+}
+
+#sepiaFW-assist-btn-area {
+	border-color: #000;
+}
+#sepiaFW-chat-menu li {
+	background: rgba(255, 255, 255, 0.25);
+}
+
+#sepiaFW-chat-controls-speech-box > div {
+	background: #000;
+	color: #ceff1a;
+}
+
+.sepiaFW-menu {
+	background: rgba(206, 255, 26, 0.98);
+	color: #000;
+}
+#sepiaFW-chat-menu {
+	background: #d4d7e6;
+	color: #000;
+}
+#sepiaFW-chat-menu button {
+	background: #000;
+	color: #ceff1a;
+}
+#sepiaFW-chat-controls-more-menu button,
+.sepiaFW-notouch-device #sepiaFW-chat-controls-more-menu button:hover {
+    background: #000;
+    color: #ceff1a;
+}
+
+#sepiaFW-myEvents-buttons button,
+#sepiaFW-myEvents-buttons-replaced button,
+.sepiaFW-touch-device #sepiaFW-myEvents-buttons button {
+    background: #ceff1a !important;
+	color: #000 !important;
+}
+#sepiaFW-myEvents-buttons button:hover {
+	background-color: #d4d7e6 !important;
+	color: #000 !important;
+}
+#sepiaFW-main-window .chat-buttons-area button,
+.sepiaFW-touch-device #sepiaFW-main-window .chat-buttons-area button {
+	background: #d4d7e6;
+	color: #000;
+	border: 2px solid #000;
+}
+#sepiaFW-main-window .chat-buttons-area button:hover {
+	background: #ceff1a;
+	color: #000;
+}
+#sepiaFW-main-window .chat-buttons-area button.my-view-custom-button {
+	background-color: #ffb150;
+	color: #fff;
+}
+
+#sepiaFW-nav-label-note {
+    border: 1px solid #ceff1a;
+}
+
+#sepiaFW-chat-output article {
+    background: #ffb150;
+}
+#sepiaFW-chat-output article.chatMe {
+	background: #3399ff;
+	color: #fff;
+}
+#sepiaFW-chat-output article.chatMe.chatPm {
+	border-left-color: #000;
+}
+#sepiaFW-chat-output article.chatMe b {
+	color: #fff;
+}
+#sepiaFW-chat-output article.chatMe span {
+	color: #fff;
+}
+#sepiaFW-chat-output article.chatAssistant {
+	background: #ceff1a;
+	color: #000;
+}
+#sepiaFW-chat-output article.chatAssistant b {
+	color: #000;
+}
+#sepiaFW-chat-output article.chatMe,
+#sepiaFW-chat-output article.chatAssistant,
+#sepiaFW-chat-output article.chatOther {
+	border: 2px solid #000;
+	padding-left: 11px;
+}
+#sepiaFW-chat-output article.chatAssistant.chatPm,
+#sepiaFW-chat-output article.chatMe.chatPm,
+#sepiaFW-chat-output article.chatOther.chatPm {
+	border-left-color: #000;
+}
+
+.sepiaFW-button {
+	background-color: #000;
+	color: #ceff1a;
+}
+.sepiaFW-button:hover {
+	background-color: #ceff1a;
+	color: #000;
+}
+
+#sepiaFW-chat-controls-swipe-area .sepiaFW-swipeBar-switchable {
+	background: #ceff1a;
+	color: #000;
+	border: 3px solid #000;
+    border-right: 0;
+}
+
+/*----- cards ------*/
+
+.sepiaFW-cards-flexSize-container {
+    background: #dcdce9;
+}
+
+.sepiaFW-cards-list-footer {
+	background: #f4f4f4;
+}
+
+.sepiaFW-cards-list-body .itemLeft,
+.sepiaFW-cards-list-body .itemCenter,
+.sepiaFW-cards-list-body .itemRight,
+.sepiaFW-cards-list-body .listElement .listRight,
+.sepiaFW-cards-list-body .newsArticle .newsCenter {
+	border: 2px solid #000;
+}
+.sepiaFW-cards-list-title {
+	background: rgb(255, 177, 80);
+	color: #fff;
+	border: 2px solid #000;
+}
+.sepiaFW-cards-button,
+.sepiaFW-notouch-device .sepiaFW-cards-button:hover {
+	background: #000;
+    color: #fff;
+}
+.sepiaFW-cards-list-body .listElement .inProgress {
+    background: #ceff1a;
+}
+.sepiaFW-cards-list-body .weatherNowSmall .weatherNowSmallImage {
+	background: #3399ff;
+}
+
+.sepiaFW-cards-flexSize-container .cardBodyItem.embeddedWebPlayer iframe {
+    border: 2px solid #000;
+}

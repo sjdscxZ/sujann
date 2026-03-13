@@ -1,0 +1,9 @@
+#IGNORE
+node_modules/
+SepiaFW-P4
+SepiaFW-P4-bck
+SepiaFW-P4-bck-old
+
+Thumbs.db
+Desktop.ini
+*.DS_Store

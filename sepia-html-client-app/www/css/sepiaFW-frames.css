@@ -1,0 +1,429 @@
+#sepiaFW-frames-view {
+	display: flex;
+    flex-direction: column;
+	background: #fff;
+	color: #000;
+}
+#sepiaFW-frames-view.dark {
+	background: #000;
+	color: #fff;
+}
+
+#sepiaFW-frames-nav-bar {
+	background: #000;
+	color: #fff;
+	display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+}
+#sepiaFW-frames-nav-bar .entry,
+#sepiaFW-frames-nav-bar .entry:hover {
+	flex: 1 1 auto;
+	margin: 0px;
+	background: transparent !important;
+	color: inherit !important;
+	font-size: 18px;
+	display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#sepiaFW-frames-nav-bar .entry i {
+	margin: 0 8px;
+}
+#sepiaFW-frames-nav-bar .icon-button {
+	max-width: 80px;
+}
+#sepiaFW-frames-nav-bar .icon-button i {
+	margin: 0;
+}
+#sepiaFW-frames-nav-bar-page-indicator {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: 5px;
+	display: flex;
+}
+#sepiaFW-frames-nav-bar-page-indicator div {
+	flex: 1 1 auto;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	display: inline-block;
+}
+#sepiaFW-frames-nav-bar-page-indicator div.active {
+	background: rgba(255, 255, 255, 0.5);
+}
+
+.sepiaFW-frames-page {
+	padding: 8px 16px;
+	overflow-y: auto;
+	/*overflow-y: overlay;*/
+	/*scrollbar-gutter: stable both-edges;*/
+	-webkit-overflow-scrolling: touch;
+}
+.sepiaFW-frames-page.flat {
+	padding: 0;
+	overflow: hidden;
+}
+.sepiaFW-frames-page a {
+	color: #4ec48f;
+}
+.sepiaFW-frames-page a:visited {
+	color: #4ec48f;
+}
+.sepiaFW-frames-page button {
+	background: #000 !important;
+	color: #ceff1a !important;
+}
+.sepiaFW-frames-page.dark button {
+	background: #ceff1a !important;
+	color: #000 !important;
+}
+.sepiaFW-frames-page button.dangerous {
+	background: #f33 !important;
+	color: #fff !important;
+}
+
+.sepiaFW-tutorial-page img {
+	border: 1px solid #000;
+	background: #fff;
+}
+.sepiaFW-tutorial-page.dark img {
+    border: 1px solid #eee;
+    background: #000;
+}
+
+.sepiaFW-frames-page iframe {
+	border: 0;
+}
+
+.sepiaFW-frames-page .full-size {
+	width: 100%;
+	height: 100%;
+}
+
+.sepiaFW-frames-page .info-text {
+	color: #0aa05c;
+	margin: 12px 0;
+	font-size: 14px;
+}
+.sepiaFW-frames-page.dark .info-text {
+	color: #ceff1a;
+}
+.sepiaFW-frames-page .info-text.centered {
+	text-align: center;
+	max-width: 100%;
+}
+
+.sepiaFW-frames-page .spacer {
+	width: 100%;
+	height: 18px;
+}
+
+.sepiaFW-frames-page .group-container {
+	display: flex; 
+	justify-content: center;
+	flex-wrap: wrap;
+	max-width: 100%;
+}
+.sepiaFW-frames-page .group {
+	display: flex;
+	justify-content: space-between; 
+	align-items: center;
+	margin: 7px 8px;
+	padding: 1px 0;	/* fixes overflow hidden glitches */
+	flex: 1 0 100%;
+	max-width: 100%;
+	overflow: hidden;
+}
+.sepiaFW-frames-page .group.wrap {
+	flex-wrap: wrap;
+}
+.sepiaFW-frames-page .group.limit-512 {
+	max-width: 512px;
+}
+.sepiaFW-frames-page .group.column {
+	flex-direction: column;
+}
+.sepiaFW-frames-page .group.center {
+	justify-content: center; 
+}
+.sepiaFW-frames-page .group.extra-space-tb {
+	margin-top: 16px; 
+	margin-bottom: 16px;
+}
+.sepiaFW-frames-page .inner-group {
+	display: flex;
+	justify-content: space-between; 
+	align-items: center;
+	margin: 4px 0;
+	flex: 1 1 100%;
+	max-width: 100%;
+	overflow: hidden;
+	font-size: 14px;
+}
+#sepiaFW-frames-view .sepiaFW-frames-page .group label {
+	margin: 4px 8px;
+	display: flex;
+	flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+}
+.sepiaFW-frames-page .group label + * {
+	margin: 0 8px !important;
+}
+#sepiaFW-frames-view .sepiaFW-frames-page .group label + div > button {
+	margin-right: 0 !important;
+}
+.sepiaFW-frames-page .group input {
+	width: auto !important;
+	min-width: 50px;
+}
+.sepiaFW-frames-page .group .string-value {
+	/*width: 204px;*/
+	width: auto;
+	padding: 4px;
+    min-height: 33px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	cursor: default;
+}
+.sepiaFW-frames-page .group.fill {
+	flex-wrap: wrap;
+	margin: 8px 0;
+}
+.sepiaFW-frames-page .group.fill label {
+	flex: 0 0 auto;
+	min-width: 33%;
+	padding: 8px 0;
+}
+.sepiaFW-frames-page .group.fill input {
+	flex: 1 0 auto;
+	max-width: 100%;
+}
+.sepiaFW-frames-page .group.fit {
+	/*max-width: calc(100% - 16px);*/
+	overflow: hidden;
+}
+.sepiaFW-frames-page .group .sepiaFW-toggle-btn,
+#sepiaFW-frames-view .group select {
+	border: 1px solid;
+	border-color: inherit;
+}
+.sepiaFW-frames-page .group .entry-content {
+	flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+	max-width: 100%;
+}
+.sepiaFW-frames-page .group .entry-content input {
+	flex-grow: 1;
+	margin: 0 8px !important;
+	width: 180px !important; /* idk why but this fixes it for <=320px width screens */
+}
+.sepiaFW-frames-page .group button {
+	min-width: 28px;
+	min-height: 28px;
+}
+.sepiaFW-frames-page .group button.round {
+	border-radius: 14px !important;
+}
+.sepiaFW-frames-page .group button.icon-only {
+	background: transparent !important;
+    color: currentColor !important;
+    padding: 0 !important;
+	font-size: 26px !important;
+}
+.sepiaFW-frames-page .group button.icon-only:hover {
+	background: transparent !important;
+    color: currentColor !important;
+}
+.sepiaFW-frames-page .group label > button.icon-only {
+	min-height: auto !important;
+	font-size: 24px !important;
+}
+.sepiaFW-frames-page .group .sepiaFW-button-inline {
+	display: flex;
+    justify-content: center;
+    align-items: center;
+	margin: 0 8px !important;
+}
+.sepiaFW-frames-page .group .set-button {
+	margin: 0 8px !important;
+	min-width: 36px;
+	flex: 0 0 auto;
+}
+.sepiaFW-frames-page .group .trigger-button {
+	margin: 0 0px !important;
+    padding: 4px !important;
+    min-width: 28px;
+    flex: 0 0 auto;
+    border-radius: 14px !important;
+}
+.sepiaFW-frames-page .group .trigger-button + .trigger-button {
+	margin-left: 8px !important;
+}
+.sepiaFW-frames-page .group .trigger-button:last-child {
+	margin: 0 8px !important;
+}
+.sepiaFW-frames-page .group .inside-button {
+	position: absolute;
+    right: 0;
+    top: 5px;
+    background: transparent !important;
+    color: inherit !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 18px !important;
+}
+
+.sepiaFW-frames-page .subgroup {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 4px;
+    min-width: 160px;
+}
+.sepiaFW-frames-page .subgroup.inline {
+	display: inline-flex;
+}
+.sepiaFW-frames-page .subgroup.fill {
+	flex: 1 1 auto;
+}
+.sepiaFW-frames-page .subgroup.center {
+	justify-content: center;
+}
+.sepiaFW-frames-page .subgroup.align-start {
+	justify-content: start;
+}
+.sepiaFW-frames-page .subgroup.menu-button {
+	font-size: 21px;
+	cursor: pointer;
+	color: #4ec48f;
+	padding: 8px;
+    min-width: 66%;
+}
+.sepiaFW-frames-page .subgroup.menu-button:hover {
+	color: #000;
+}
+.sepiaFW-frames-page.dark .subgroup.menu-button {
+	color: #ceff1a;
+}
+.sepiaFW-frames-page.dark .subgroup.menu-button:hover {
+	color: #fff;
+}
+
+#sepiaFW-frames-view .sepiaFW-frames-page .group-container .action-group {
+	display: flex;
+	align-items: center;
+}
+#sepiaFW-frames-view .sepiaFW-frames-page .group-container input {
+	position: relative;
+	margin: 0px 0px 0px 0px;
+    padding: 0px 5px 3px 5px;
+	background: transparent;
+	border: 1px solid transparent;
+    border-bottom: 1px solid #000;
+	border-radius: 0;
+    color: inherit;
+    text-align: center;
+}
+#sepiaFW-frames-view .sepiaFW-frames-page .group-container input[type='checkbox'] {
+	cursor: pointer;
+}
+#sepiaFW-frames-view .sepiaFW-frames-page .group-container input[type='range'] {
+	cursor: pointer;
+	border-bottom: 0;
+	padding: 0;
+}
+#sepiaFW-frames-view .sepiaFW-frames-page .group-container .action-group > span {
+	display: flex;
+    align-items: center;
+    padding: 4px;
+	width: auto;
+	min-height: 28px;
+	margin: 0 8px;
+}
+/*#sepiaFW-frames-view .sepiaFW-frames-page .group-container input[type='range']::after {
+	position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translate(-50%, 0);
+	content: attr(data-after);
+    font-size: 11px;
+}*/
+#sepiaFW-frames-view .sepiaFW-frames-page.dark .group-container input {
+	border-bottom: 1px solid #fff;
+}
+#sepiaFW-frames-view .sepiaFW-frames-page .group-container input:disabled {
+	opacity: 0.66;
+	color: #4ec48f;
+    cursor: not-allowed;
+}
+#sepiaFW-frames-view .sepiaFW-frames-page.dark .group-container input:disabled {
+	color: #ceff1a;
+}
+#sepiaFW-frames-view .sepiaFW-frames-page .group-container input[type='checkbox'] {
+	min-width: 15px;
+	min-height: 15px;
+    padding: 0;
+	margin: 4px;
+	border-bottom: 0;
+}
+
+/* mic animations (idle, loading, speaking, listening, awaitDialog) */
+
+#sepiaFW-frames-view #sepiaFW-frames-mic.state-loading {
+	color: #8e8e8e !important;
+}
+#sepiaFW-frames-view #sepiaFW-frames-mic.state-speaking {
+	color: #16ABC3 !important;
+}
+#sepiaFW-frames-view #sepiaFW-frames-mic.state-listening {
+	color: #ba2a2a !important;
+}
+#sepiaFW-frames-view #sepiaFW-frames-mic.state-awaitDialog {
+	color: #ffeb3b !important;
+}
+
+/* Small Landscape Modes */
+
+/*@media (max-height: 480px) and (min-aspect-ratio: 13/10) and (min-width: 380px) {}*/
+
+html.landscape-small #sepiaFW-main-window.sepiaFW-frame-mode,
+html.landscape-small #sepiaFW-main-window.sepiaFW-ao-mode {
+	width: calc(100% - 55px);
+	margin-left: 55px;
+}
+html.landscape-small #sepiaFW-main-window.sepiaFW-frame-mode ~ #sepiaFW-swipeBar-container-left,
+html.landscape-small #sepiaFW-main-window.sepiaFW-ao-mode ~ #sepiaFW-swipeBar-container-left {
+	left: 55px;
+}
+
+html.landscape-small #sepiaFW-frames-nav-bar {
+	position: fixed;
+	height: calc(100% - var(--sai-merged-top) - var(--sai-merged-bottom));
+	max-height: unset;
+	width: 55px;
+	left: var(--sai-merged-left);
+	top: var(--sai-merged-top);
+	padding: 10px 5px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+}
+html.landscape-small #sepiaFW-frames-nav-bar-page-indicator {
+	display: none;
+}
+html.landscape-small #sepiaFW-frames-nav-bar button {
+	max-height: 42px;
+	max-width: 100%
+}
+html.landscape-small #sepiaFW-frames-nav-bar button > span {
+	display: none;
+}

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en" class="app-loading">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<!-- web app settings -->
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="viewport" id="sepia-viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover">
+	<script>
+		var sepiaFW_viewport_scale_factor = 1.0;
+		function sepiaFW_scale_viewport(refSize, urlParams){
+			if (!urlParams) urlParams = new URLSearchParams(window.location.search);
+			var isTiny = (window.SepiaFW == undefined)? (urlParams.get("isTiny") == "true") : SepiaFW.ui.isTinyApp;
+			if (!refSize) refSize = isTiny? 240 : 320;
+			var leftSA = document.getElementById("sepiaFW-screen-safe-area-left");
+			var rightSA = document.getElementById("sepiaFW-screen-safe-area-right");
+			if (leftSA && rightSA){
+				//this will only trigger after full load
+				refSize += leftSA.getBoundingClientRect().width + rightSA.getBoundingClientRect().width;
+			}
+			var mvp = document.getElementById('sepia-viewport');
+			var zoomFactor = (window.SepiaFW == undefined)? urlParams.get("zoomFactor") : SepiaFW.ui.zoomFactor;
+			zoomFactor = +zoomFactor || 1.0;
+			var vpWidth = "device-width";
+			var initScale = sepiaFW_viewport_scale_factor;
+			//console.error("innerWidth org.:", window.innerWidth * sepiaFW_viewport_scale_factor);	//DEBUG
+			if (window.screen.width < refSize && window.matchMedia("(orientation: portrait)").matches){
+				//scale to minimum required size (ignore zoom)
+				vpWidth = refSize;
+				initScale = window.screen.width/refSize;
+			}else{
+				var targetSize = Math.round(window.screen.width / zoomFactor);
+				if (targetSize >= refSize){
+					//scale to given zoom
+					vpWidth = targetSize;
+					initScale = zoomFactor;
+				}else{
+					//scale to max. possible zoom
+					var maxZoom = window.screen.width / refSize;
+					vpWidth = refSize;
+					initScale = maxZoom;
+				}
+			}
+			var isPwa = (urlParams.get("pwa") == "true") || (urlParams.get("cordova") == "true");  //add "isApp"?
+			sepiaFW_viewport_scale_factor = initScale;
+			var minScale = Math.min(initScale, 1.0);
+			var maxScale = initScale * 3.0;
+			var userScalable = isPwa? "0" : "1";		//disable user pinch-zoom in PWA
+			mvp.setAttribute('content', 'width=' + vpWidth 
+				+ ', initial-scale=' + initScale + ', minimum-scale=' + minScale + ', maximum-scale=' + maxScale
+				+ ', user-scalable=' + userScalable + ', viewport-fit=cover');
+		}
+		function sepiaFW_landscape_check(urlParams){
+			if (!urlParams) urlParams = new URLSearchParams(window.location.search);
+			var isTiny = (window.SepiaFW == undefined)? (urlParams.get("isTiny") == "true") : SepiaFW.ui.isTinyApp;
+			var ratio = window.innerWidth/window.innerHeight;
+			//(max-height: 480px) and (min-aspect-ratio: 13 / 10) and (min-width: 380px)
+			if (!isTiny && window.innerHeight <= 480 && window.innerWidth >= 380 && ratio > 1.3){
+				document.documentElement.classList.add("landscape-small");
+			}else{
+				document.documentElement.classList.remove("landscape-small");
+			}
+		}
+		function sepiaFW_border_check(){
+			//frame for larger screens (non-mobile) - (min-width: 480px) and (min-height: 481px)
+			if (window.innerWidth >= 480 && window.innerHeight > 480){
+				document.documentElement.classList.add("framed-view");
+			}else{
+				document.documentElement.classList.remove("framed-view");
+			}
+			//edge-2-edge - (max-width: 768px), (max-height: 768px)
+			if (window.innerWidth <= 768 || window.innerHeight <= 768){
+				document.documentElement.classList.add("edge-2-edge");
+			}else{
+				document.documentElement.classList.remove("edge-2-edge");
+			}
+			//spacious-w - (min-width: 1264px) - space available to split views (if single view has max-width)
+			if (window.innerWidth >= 1264){
+				document.documentElement.classList.add("spacious-w");
+			}else{
+				document.documentElement.classList.remove("spacious-w");
+			}
+		}
+		function sepiaFW_set_default_css(){
+			document.documentElement.style.setProperty("--sepia-nav-bar-height", "50px");
+			document.documentElement.style.setProperty("--sepia-chat-ctrl-height", "56px");
+		}
+		function sepiaFW_screen_setup(){
+			var urlParams = new URLSearchParams(window.location.search);
+			sepiaFW_scale_viewport(undefined, urlParams);
+			sepiaFW_landscape_check(urlParams);
+			sepiaFW_border_check();
+		}
+		sepiaFW_screen_setup();
+	</script>
+	<title>S.E.P.I.A.</title>
+	<meta name="application-name" content="S.E.P.I.A."/>
+	<meta name="apple-mobile-web-app-title" content="S.E.P.I.A.">
+	<meta name="description" content="S.E.P.I.A. is an app and framework for your own self-hosted, extendable, private, intelligent assistant.">
+	<meta name="theme-color" content="#000">
+	<link rel="icon" sizes="192x192" href="img/icon.png">
+	<link rel="apple-touch-icon" sizes="192x192" href="img/icon.png">
+	<link rel="apple-touch-startup-image" href="img/splashscreens/iphonex_splash.png" media="(device-width: 375px) and (device-height: 812px)">
+	<link rel="apple-touch-startup-image" href="img/splashscreens/iphone12_splash.png" media="(device-width: 390px) and (device-height: 844px)">
+	
+	<!-- open graph settings -->
+	<meta property="og:title" content="S.E.P.I.A."/>
+	<meta property="og:determiner" content="the" />
+	<meta property="og:url" content="https://sepia-framework.github.io/app/"/>
+	<meta property="og:description" content="S.E.P.I.A. is an app and framework for your own self-hosted, extendable, private, intelligent assistant.">
+	<meta property="og:image" content="https://sepia-framework.github.io/img/logo.png"/>
+	<meta property="og:image:width" content="960"/>
+	<meta property="og:image:height" content="960"/>
+	<meta property="og:image:type" content="image/png"/>
+	<meta property="og:image:alt" content="SEPIA Logo"/>
+	<meta property="og:image" content="https://sepia-framework.github.io/app/img/icon.png"/>
+	<meta property="og:image:width" content="192"/>
+	<meta property="og:image:height" content="192"/>
+	<meta property="og:image:type" content="image/png"/>
+	<meta property="og:image:alt" content="SEPIA Icon"/>
+	<meta property="og:type" content="website"/>
+	<meta property="og:locale" content="en_GB"/>
+	<meta property="og:locale:alternate" content="en_US"/>
+	<meta property="og:locale:alternate" content="de_DE"/>
+
+	<!-- PWA manifest -->
+	<link rel="manifest" href="sepia.webmanifest">
+	
+	<!-- loading style -->
+	<style>
+		html.app-loading {
+			background-color: black;
+			background-image: unset;
+			width: 100%;
+			height: 100%;
+			transition: background-color 0.0s;
+		}
+		#sepiaFW-main-window.app-loading {
+			opacity: 0.0;
+		}
+		#sepiaFW-login-box.app-loading {
+			border: 1px solid #555;
+		}
+	</style>
+	<!-- imports -->
+	<link rel="stylesheet" href="css/sepiaFW-style.css" title='main'>
+	<link rel="stylesheet" href="css/sepiaFW-style-tiny.css" title='main'><!-- TODO: we should load this only when needed... -->
+	<link rel="stylesheet" href="css/sepiaFW-style-dual-screen.css" title='main'><!-- ...maybe use 'media' property -->
+	<!-- FOR MORE STYLESHEETS SEE END-OF-BODY -->
+	<script src="scripts/sepiaFW.app.config.js"></script>
+	<script src="scripts/sepiaFW.app.js"></script>
+	<!-- IE11 Polyfills -->
+	<script>if (SepiaFW.config.uiIsIE11){ document.write('<script src="scripts/ie11.polyfills.js"><\/script>'); }</script>
+	<script src="scripts/sepiaFW.local.js"></script>
+	<script src="settings.js"></script>
+	<!-- FOR MORE JS SEE END-OF-BODY -->
+	
+	<script type="application/ld+json">
+	{
+		"@context": "http://schema.org",
+		"@type": "WebSite",
+		"name": "SEPIA Open Assistant",
+		"url": "https://sepia-framework.github.io",
+		"potentialAction": {
+			"@type": "SearchAction",
+			"target": "https://sepia-framework.github.io/app/index.html?q={search_term}",
+			"query-input": "required name=search_term"
+		}
+	}
+	</script>
+</head>
+<body>
+	<!-- Scroll-to-hide area for web-apps --><!--<div id="sepiaFW-minimal-ui-sa" style="min-height:100px; background-color:#000; color:#fff;">Scroll to hide</div>
+	-->
+	<!-- Login -->
+	<div id="sepiaFW-login-box" class="app-loading">
+		<div id="sepiaFW-language-selector"></div>
+		<div id="sepiaFW-login-box-menu-btn" aria-label="Menu"><i class="material-icons md-18">&#xE5D2;</i></div>
+		<h2><!--Welcome--><script>SepiaFW.local.w('welcome')</script></h2>
+		<div id="sepiaFW-login-form" style="display: none">
+			<input id="sepiaFW-login-id" type="text" placeholder="Username" aria-label="Username" spellcheck="false" autocomplete="username">
+			<input id="sepiaFW-login-pwd" type="password" placeholder="Password" aria-label="Password">
+			<button id="sepiaFW-login-send"><script>SepiaFW.local.w('sendLogin')</script></button>
+			<button id="sepiaFW-login-create" class="extended-controls" style="display:none;"><script>SepiaFW.local.w('createAccount')</script></button>
+			<button id="sepiaFW-login-close" class="extended-controls" style="display:none;"><script>SepiaFW.local.w('offlineTestMode')</script></button>
+			<button id="sepiaFW-login-retry" style="display:none;"><script>SepiaFW.local.w('retry')</script></button>
+		</div>
+		<!-- Host-name pre-login box -->
+		<div id="sepiaFW-host-name-box" class="extended-controls" style="display:none;">
+			<label>Hostname:</label>
+			<input id="sepiaFW-login-host-name" type="url" name="hostname" placeholder="my.example.org/sepia" aria-label="Hostname" spellcheck='false' autocomplete="url">
+			<button id="sepiaFW-login-host-details">i</button>
+		</div>
+		<!-- Status and info links -->
+		<div id="sepiaFW-login-wait">
+			<button><script>SepiaFW.local.w('connecting')</script></button>
+		</div>
+		<p id="sepiaFW-login-status"></p>
+		<p id="sepiaFW-login-extra-info"></p>
+		<div id="sepiaFW-login-links" style="display: none">
+			<a id="sepiaFW-login-license-btn" href="license.html" target="_blank"><script>SepiaFW.local.w('license')</script></a>
+			<a id="sepiaFW-login-policy-btn" href="https://sepia-framework.github.io/privacy-policy.html" target="_blank"><script>SepiaFW.local.w('data_privacy')</script></a>
+		</div>
+		<!-- extend button -->
+		<div id="sepiaFW-login-extend-box">
+			<button id="sepiaFW-login-extend-btn" style="display: none;"><i class="material-icons md-btn2">&#xE5C5;</i></button>
+		</div>
+		<!-- help button -->
+		<button id="sepiaFW-login-help-btn" onclick="SepiaFW.ui.actions.openUrlAutoTarget('https://github.com/SEPIA-Framework/sepia-docs#welcome-to-the-documentation-page-for-sepia');"><i class="material-icons md-inherit">help</i></button>
+	</div>
+	<!-- Main -->
+	<div id="sepiaFW-main-window" class="app-loading sepiaFW-translucent-10 no-interaction sepiaFW-skin-mod">
+		<!-- Menues -->
+		<div id="sepiaFW-chat-menu" class="sepiaFW-menu" style="display:none;"><!-- Dynamic content --></div>
+		<div id="sepiaFW-chat-channel-view" class="sepiaFW-menu" style="display:none;">
+			<div class="left">
+				<h2><i class="material-icons md-txt">rss_feed</i>&nbsp;<script>SepiaFW.local.w('channels')</script></h2>
+				<ul id="sepiaFW-chat-channellist"><!-- Dynamic content --></ul>
+			</div>
+			<div class="right">
+				<h2><i class="material-icons md-txt">people</i>&nbsp;<script>SepiaFW.local.w('active_users')</script></h2>
+				<ul id="sepiaFW-chat-userlist"><!-- Dynamic content --></ul>
+			</div>
+			<div id="sepiaFW-chat-channel-controls">
+				<button id="sepiaFW-chat-channel-manager-btn" class="sepiaFW-chat-channel-controls-btn" aria-label="Edit">
+					<i class="material-icons md-txt">rss_feed</i>&nbsp;<script>SepiaFW.local.w('edit')</script>
+				</button>
+				<button id="sepiaFW-chat-invite-btn" class="sepiaFW-chat-channel-controls-btn contextual" aria-label="Invite">
+					<i class="material-icons md-txt">person_add</i>&nbsp;<script>SepiaFW.local.w('invite')</script>
+				</button>
+				<button id="sepiaFW-chat-logout-btn" class="sepiaFW-chat-channel-controls-btn" aria-label="Sign out">
+					<i class="material-icons md-txt">person_outline</i>&nbsp;<script>SepiaFW.local.w('sign_out')</script>
+				</button>
+			</div>
+		</div>
+		<div id="sepiaFW-chat-controls-more-menu" class="sepiaFW-menu">
+			<div id="sepiaFW-location-ctrls">
+				<span id='sepiaFW-menue-status-text'><script>SepiaFW.local.w('locateMe')</script></span>
+				<button id='sepiaFW-geolocation-btn' aria-label="Location"><i class="material-icons md-txt">place</i></button>
+			</div>
+			<div id='sepiaFW-audio-ctrls'>
+				<div id='sepiaFW-audio-ctrls-title-container'>
+					<div id='sepiaFW-audio-ctrls-title'>SepiaFW audio player</div>
+					<canvas id='sepiaFW-audio-ctrls-canvas'></canvas>
+					<div id="sepiaFW-audio-ctrls-soundbars">
+						<div class="sepiaFW-audio-soundbar"></div>
+						<div class="sepiaFW-audio-soundbar"></div>
+						<div class="sepiaFW-audio-soundbar"></div>
+					</div>
+				</div>
+				<div id='sepiaFW-audio-ctrls-buttons-container'>
+					<button id='sepiaFW-audio-ctrls-voldown' aria-label="Volume down"><i class="material-icons md-24">&#xE04D;</i><div id="sepiaFW-audio-ctrls-vol">10</div></button>
+					<button id='sepiaFW-audio-ctrls-volup' aria-label="Volume up"><i class="material-icons md-24">&#xE050;</i></button>
+					<button id='sepiaFW-audio-ctrls-start' aria-label="Play"><i class="material-icons md-24">&#xE037;</i></button>
+					<button id='sepiaFW-audio-ctrls-stop' aria-label="Stop"><i class="material-icons md-24">&#xE034;</i></button>
+					<button id='sepiaFW-audio-ctrls-broadcast' aria-label="Broadcast"><i class="material-icons md-24">settings_remote</i></button>
+				</div>
+			</div>
+			<div id="sepiaFW-more-menu-shortcuts">
+				<button id='sepiaFW-shortcut-btn-shop' aria-label="Shopping list"><i class="material-icons md-24">&#xE8CC;</i></button>
+				<button id='sepiaFW-shortcut-btn-todo' aria-label="To-do list"><i class="material-icons md-24">assignment</i></button> <!-- ballot -->
+				<button id='sepiaFW-shortcut-btn-radio' aria-label="Radio"><i class="material-icons md-24">&#xE03E;</i></button>
+				<button id='sepiaFW-shortcut-btn-timer' aria-label="Timers"><i class="material-icons md-24">timer</i></button> <!-- av_timer -->
+				<button id='sepiaFW-shortcut-btn-alarm' aria-label="Alarm"><i class="material-icons md-24">alarm</i></button>
+				<button id='sepiaFW-shortcut-btn-weather' aria-label="Weather"><i class="material-icons md-24">&#xE430;</i></button>
+				<button id='sepiaFW-shortcut-btn-news' aria-label="News"><i class="material-icons md-24">local_library</i></button>
+				<button id='sepiaFW-shortcut-btn-myEvents' aria-label="Refresh events"><i class="material-icons md-24">&#xE55A;</i></button>
+				<button id='sepiaFW-shortcut-btn-inAppBrowser' aria-label="Browser"><i class="material-icons md-24">&#xE894;</i></button>
+			</div>
+			<div id="sepiaFW-more-menu-actions">
+				<li id='sepiaFW-history-btn' aria-label="Clear history"><script>SepiaFW.local.w('clearHistory')</script>&nbsp;<i class="material-icons md-txt">&#xE889;</i></li>
+				<li id='sepiaFW-saythis-btn' aria-label="Broadcast">Broadcast&nbsp;<i class="material-icons md-txt">record_voice_over</i></li>
+				<li id='sepiaFW-teachUI-open' aria-label="Teach UI">Teach&nbsp;<i class="material-icons md-txt">&#xE87B;</i></li>
+				<li id='sepiaFW-uisize-btn' aria-label="Screensize">UI&nbsp;<i class="material-icons md-txt">&#xE56B;</i></li>
+				<li id='sepiaFW-fullsize-btn' aria-label="Fullscreen">Screen&nbsp;<i class="material-icons md-txt">&#xE56B;</i></li>
+				<li id='sepiaFW-alwaysOn-btn' aria-label="Always on avatar">Always On&nbsp;<span class="sepia-icon-font s14 sepia-icon-sepia_bw"><span class="path1"></span><span class="path2"></span></span></li>
+				<!--<li id='sepiaFW-back-btn'><script>SepiaFW.local.w('back')</script>&nbsp;<i class="material-icons md-txt">&#xE408;</i></li>-->
+			</div>
+			<div id="sepiaFW-more-menu-input"><!-- only for landscape mode -->
+				<input id="sepiaFW-more-menu-input-text" aria-label="Message" autocomplete="off">
+				<button id="sepiaFW-more-menu-input-send" class="sButton"><i class="material-icons md-btn">send</i></button>
+			</div>
+		</div>
+		<!-- Nav-Bar -->
+		<div id="sepiaFW-nav-bar">
+			<button id="sepiaFW-nav-menu-btn" aria-label="Settings"><i class="material-icons md-btn2">&#xE5D2;</i></button>
+			<button id="sepiaFW-nav-menu-go-left" aria-label="Previous view">•</button>
+			<div id="sepiaFW-nav-label-box">
+				<div id="sepiaFW-nav-label">S.E.P.I.A.</div><span id='sepiaFW-nav-label-note' style='display:none;'>...</span>
+				<div id="sepiaFW-nav-label-online-status" class="offline sepiaFW-ww-indicator">offline</div>
+			</div>
+			<button id="sepiaFW-nav-menu-go-right" aria-label="Next view">•</button>
+			<button id="sepiaFW-nav-users-btn" aria-label="Users"><i class="material-icons md-btn2">&#xE8CD;</i></button>
+			<div id="sepiaFW-nav-bar-page-indicator"><div>&nbsp;</div><div>&nbsp;</div><div>&nbsp;</div></div>
+		</div>
+		<!-- Output views -->
+		<div id='sepiaFW-main-output-carousel' class="sepiaFW-inner-container sepiaFW-carousel">
+			<div class='sepiaFW-carousel-pane-container'>
+				<div id="sepiaFW-my-view" class='sepiaFW-carousel-pane sepiaFW-results-container'><!-- dynamic content --><h2 id='sepiaFW-my-view-intro'><script>SepiaFW.local.w('view_home')</script></h2></div>
+				<div id="sepiaFW-chat-output-container" class='sepiaFW-inner-container sepiaFW-carousel-pane'>
+					<div id="sepiaFW-chat-output" class="sepiaFW-results-container"><!-- dynamic content --><h2><script>SepiaFW.local.w('view_chat')</script></h2></div>
+				</div>
+				<div id="sepiaFW-result-view" class='sepiaFW-carousel-pane sepiaFW-results-container'><!-- dynamic content --><h2><script>SepiaFW.local.w('view_extended_results')</script></h2></div>
+			</div>
+		</div>
+		<!-- Controls -->
+		<div id="sepiaFW-chat-controls">
+			<div id="sepiaFW-chat-controls-right">
+				<button id="sepiaFW-chat-controls-more-btn" class="eButton"><i class="material-icons md-btn">&#xE5C3;</i></button>
+			</div>
+			<div id="sepiaFW-assist-btn-area" class="idle">
+				<button id="sepiaFW-assist-btn" aria-label="Microphone"><i class="material-icons md-mic">&#xE029;</i></button>
+				<div id="sepiaFW-assist-btn-orbiters" class="sepiaFW-animation-rotate1 sepiaFW-animation-pause"><div id="sepiaFW-assist-btn-orbiter1"></div></div>
+			</div>
+			<div id="sepiaFW-chat-controls-form">
+				<button id="sepiaFW-chat-send" class="sButton" aria-label="Send"><i class="material-icons md-btn">&#xE163;</i></button>
+				<input id="sepiaFW-chat-input" placeholder="" aria-label="Message" autocomplete="off">
+				<div id="sepiaFW-chat-controls-swipe-area">
+					<div id="sepiaFW-swipeBar-chat-controls" class='sepiaFW-swipeBar-switchable'><span>TOUCH BAR</span></div>
+					<div id="sepiaFW-swipeBar-menu-controls" class='sepiaFW-swipeBar-switchable'><span>MENUE BAR</span></div>
+				</div>
+			</div>
+			<div id="sepiaFW-chat-controls-vertical">
+				<button id="sepiaFW-chat-controls-vertical-btn" class="eButton"><span class="sepia-icon-font md-btn sepia-icon-sepia_bw"><span class="path1"></span><span class="path2"></span></span></button>
+			</div>
+		</div>
+		<div id="sepiaFW-chat-controls-speech-box" style="display:none;">
+			<div id="sepiaFW-chat-controls-speech-box-edit"><i class="material-icons md-18">keyboard</i></div><!-- &#xE3C9; &#xE14C; -->
+			<div id="sepiaFW-chat-controls-speech-box-bubble" style="display: none;"></div>
+			<div id="sepiaFW-chat-controls-speech-box-bubble-loader"><div></div><div></div><div></div></div>
+			<div id="sepiaFW-chat-controls-speech-box-finish"><i class="material-icons md-18">&#xE409;</i></div><!-- &#xE163; -->
+		</div>
+		<!-- TeachUI layer -->
+		<div id="sepiaFW-teachUI-view" class="sepiaFW-top-layer-view" style="display: none;">
+		</div>
+		<!-- Content frames layer -->
+		<div id="sepiaFW-frames-view" class="sepiaFW-top-layer-view" style="display: none;">
+		</div>
+		<!-- message popup -->
+		<div id='sepiaFW-cover-layer' class='sepiaFW-popup-cover-layer' style='display: none;'>
+			<div id='sepiaFW-popup-message' class='sepiaFW-input-popup'>
+				<div id='sepiaFW-popup-message-content'></div>
+				<div id='sepiaFW-popup-message-controls'>
+					<input id='sepiaFW-popup-message-input-one'>
+					<input id='sepiaFW-popup-message-input-two'>
+					<button id='sepiaFW-popup-message-btn-one'>OK</button>
+					<button id='sepiaFW-popup-message-btn-two'>ABORT</button>
+					<button id='sepiaFW-popup-message-btn-three'>RETRY</button>
+					<button id='sepiaFW-popup-message-btn-four'>IGNORE</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Dual-Screens etc. -->
+	<div id="sepiaFW-window-2"></div>
+	<!-- Swipe bars -->
+	<div id='sepiaFW-swipeBar-container-left' class='sepiaFW-swipeBar-container'>
+		<div id='sepiaFW-swipeBar-chat-left' class='sepiaFW-swipeBar-switchable' oncontextmenu='return false;'></div>
+		<div id='sepiaFW-swipeBar-menu-left' class='sepiaFW-swipeBar-switchable' oncontextmenu='return false;'></div>
+		<div id='sepiaFW-swipeBar-teach-left' class='sepiaFW-swipeBar-switchable' oncontextmenu='return false;'></div>
+		<div id='sepiaFW-swipeBar-frames-left' class='sepiaFW-swipeBar-switchable' oncontextmenu='return false;'></div>
+	</div>
+	<div id='sepiaFW-swipeBar-container-right' class='sepiaFW-swipeBar-container'>
+		<div id='sepiaFW-swipeBar-chat-right' class='sepiaFW-swipeBar-switchable' oncontextmenu='return false;'></div>
+		<div id='sepiaFW-swipeBar-menu-right' class='sepiaFW-swipeBar-switchable' oncontextmenu='return false;'></div>
+		<div id='sepiaFW-swipeBar-teach-right' class='sepiaFW-swipeBar-switchable' oncontextmenu='return false;'></div>
+		<div id='sepiaFW-swipeBar-frames-right' class='sepiaFW-swipeBar-switchable' oncontextmenu='return false;'></div>
+	</div>
+	<!-- top and bottom swipe bars are usually in conflict with OS
+	<div id="sepiaFW-swipeBar-container-top" class='sepiaFW-swipeBar-container'></div>
+	<div id="sepiaFW-swipeBar-container-bottom" class='sepiaFW-swipeBar-container'></div>
+	-->
+	<!-- Virtual keyboard -->
+	<div id='sepiaFW-virtual-keyboard-box' style="display: none;">
+		<div id='sepiaFW-virtual-keyboard-toolbar'></div>
+	</div>
+	<!-- Overlay elements -->
+	<div id='sepiaFW-overlay-elements'>
+		<!-- color refs -->
+		<div id='sepiaFW-colorRefBox'>
+			<b id='sepiaFW-pC'></b><b id='sepiaFW-sC'></b><b id='sepiaFW-sC2'></b><b id='sepiaFW-aC'></b><b id='sepiaFW-aC2'></b><b id='sepiaFW-asC'></b><b id='sepiaFW-adC'></b><b id='sepiaFW-lC'></b>
+			<b id='sepiaFW-statC'></b><b id='sepiaFW-navC'></b>
+		</div>
+		<!-- press indicators -->
+		<div id='sepiaFW-long-press-indicator-div' class='sepiaFW-long-press-indicator'></div>
+		<!-- loader -->
+		<div id='sepiaFW-loader'></div>
+	</div>
+	<!-- Safe areas -->
+	<div id='sepiaFW-screen-safe-area-top' class="sepiaFW-screen-safe-area"></div>
+	<div id='sepiaFW-screen-safe-area-bottom' class="sepiaFW-screen-safe-area"></div>
+	<div id='sepiaFW-screen-safe-area-left' class="sepiaFW-screen-safe-area"></div>
+	<div id='sepiaFW-screen-safe-area-right' class="sepiaFW-screen-safe-area"></div>
+	<!-- Audio players (invisible) -->
+	<div id='sepiaFW-audio-players-box'>
+		<audio id="sepiaFW-audio-player" src="sounds/empty.mp3" controls="controls" title="SepiaFW Sound"></audio>
+		<audio id="sepiaFW-audio-player2" src="sounds/empty.mp3" controls="controls" title="SepiaFW Sound2"></audio>
+		<audio id="sepiaFW-audio-speaker" src="sounds/empty.mp3" controls="controls" title="SepiaFW TTS"></audio>
+	</div>
+<!-- UI END -->
+<!-- LOW PRIO STYLESHEETS (load before skins) -->
+<link rel="stylesheet" href="css/googleMaterialIcons.css">
+<link rel="stylesheet" href="css/sepiaFW-font.css">
+<link rel="stylesheet" href="css/sepiaFW-cards.css">
+<link rel="stylesheet" href="css/sepiaFW-teachUI.css">
+<link rel="stylesheet" href="css/sepiaFW-frames.css">
+<link rel="stylesheet" href="css/sepiaFW-alwaysOn.css">
+<link rel="stylesheet" href="css/sepiaFW-plots.css">
+<!-- SKINS -->
+<script>
+	//Optimized skin loader
+	(function(){
+		var skins = {
+			"Neo Sepia": 			{id:  1, css: "css/sepiaFW-skin-neo-sepia.css", 		avatar: "1"},
+			"Neo Sepia Dark": 		{id:  2, css: "css/sepiaFW-skin-neo-sepia-dark.css", 	avatar: "1"},
+			"Legacy": 				{id:  3, css: "css/sepiaFW-skin-legacy.css", 			avatar: "1"},
+			"Legacy Dark":			{id:  4, css: "css/sepiaFW-skin-dark-sepia.css", 		avatar: "1"},
+			"Bytemind":				{id:  5, css: "css/sepiaFW-skin-bytemind.css", 			avatar: "1"},
+			"Street":				{id:  6, css: "css/sepiaFW-skin-street.css", 			avatar: "6"},
+			"Sakura":				{id:  7, css: "css/sepiaFW-skin-sakura.css", 			avatar: "1"},
+			"9 to 5":				{id:  8, css: "css/sepiaFW-skin-9to5.css", 				avatar: "1"},
+			"Autum":				{id:  9, css: "css/sepiaFW-skin-autum.css", 			avatar: "1"},
+			"Nippon":				{id: 10, css: "css/sepiaFW-skin-nippon.css", 			avatar: "1"},
+			"Poppy":				{id: 11, css: "css/sepiaFW-skin-poppy.css", 			avatar: "1"},
+			"Orange Style 1":		{id: 12, css: "css/sepiaFW-skin-os1.css", 				avatar: "1"},
+			"Orange Style 2.0":		{id: 37, css: "css/sepiaFW-skin-os2.css", 				avatar: "1"},
+			"My Message":			{id: 13, css: "css/sepiaFW-skin-myMessage.css", 		avatar: "1"},
+			"Uplink":				{id: 14, css: "css/sepiaFW-skin-uplink.css", 			avatar: "1"},
+			"Tasty":				{id: 15, css: "css/sepiaFW-skin-pizza.css", 			avatar: "1"},
+			"The Grid":				{id: 16, css: "css/sepiaFW-skin-grid.css", 				avatar: "10"},
+			"The Vectors":			{id: 39, css: "css/sepiaFW-skin-vectors.css", 			avatar: "6"},
+			"Vectors Reloaded":		{id: 42, css: "css/sepiaFW-skin-vectors-reloaded.css", 	avatar: "6"},
+			"Canny": 				{id: 17, css: "css/sepiaFW-skin-canny.css", 			avatar: "1"},
+			"Essential": 			{id: 18, css: "css/sepiaFW-skin-minimal.css", 			avatar: "1"},
+			"Essential Green": 		{id: 35, css: "css/sepiaFW-skin-minimal-green.css", 	avatar: "1", base: 18},
+			"Essential Orange":		{id: 36, css: "css/sepiaFW-skin-minimal-orange.css", 	avatar: "1", base: 18},
+			"Study": 				{id: 19, css: "css/sepiaFW-skin-study.css", 			avatar: "1"},
+			"Professional": 		{id: 20, css: "css/sepiaFW-skin-professional.css", 		avatar: "1"},
+			"Odyssey Alliance":		{id: 21, css: "css/sepiaFW-skin-odyssey1.css", 			avatar: "3"},
+			"Odyssey Dominion":		{id: 22, css: "css/sepiaFW-skin-odyssey2.css", 			avatar: "10"},
+			"Odyssey AI":			{id: 41, css: "css/sepiaFW-skin-odyssey3.css", 			avatar: "11"},
+			//"Odyssey Traders Guild":			{id: 47, css: "css/sepiaFW-skin-odyssey4.css", 			avatar: "11"},
+			"Malachite": 			{id: 23, css: "css/sepiaFW-skin-malachite.css", 		avatar: "1"},
+			"Nightlife": 			{id: 24, css: "css/sepiaFW-skin-neon.css", 				avatar: "1"},
+			"Spots": 				{id: 25, css: "css/sepiaFW-skin-spot.css", 				avatar: "1"},
+			"Dark Canary": 			{id: 26, css: "css/sepiaFW-skin-canary-dark.css", 		avatar: "1"},
+			"Blue Canary": 			{id: 40, css: "css/sepiaFW-skin-canary-blue.css", 		avatar: "6"},
+			"ILA Legacy": 			{id: 27, css: "css/sepiaFW-skin-ILA-legacy.css", 		avatar: "2"},
+			"Historic Future": 		{id: 28, css: "css/sepiaFW-skin-history-of-future.css", avatar: "3"},
+			//"Future Reloaded": 	{id: 29, css: "css/sepiaFW-skin-future-reloaded.css", avatar: "3"},
+			"Flaming Squirrel":			{id: 30, css: "css/sepiaFW-skin-flaming-squirrel.css", 		avatar: "4"},
+			"Flaming Dark Squirrel":	{id: 31, css: "css/sepiaFW-skin-flaming-squirrel-dark.css", avatar: "4", base: 30},
+			"Funky Sunrise":		{id: 38, css: "css/sepiaFW-skin-funky-sunrise.css", 		avatar: "6", base: 30},
+			"Alabaster Mystical":	{id: 32, css: "css/sepiaFW-skin-alabaster-mystical.css",	avatar: "5"},
+			"Alabaster Motley":		{id: 33, css: "css/sepiaFW-skin-alabaster-motley.css",		avatar: "5", base: 32},
+			"Alabaster Dark":		{id: 34, css: "css/sepiaFW-skin-alabaster-dark.css",		avatar: "5", base: 32},
+			"Earth (Dawn)":			{id: 46, css: "css/sepiaFW-skin-earth.css",		avatar: "1", base: 40},
+			"Custom Light Classic": {id: 44, css: "css/sepiaFW-skin-custom-light-basic.css", avatar: "1", customizable: true, skinStyle: "light"},
+			"Custom Dark Neo": {id: 45, css: "css/sepiaFW-skin-custom-dark-neo.css", avatar: "6", base: 44, customizable: true, skinStyle: "dark"}
+			//next: 48
+		}
+		var avatars = {
+			"Classic": 				{id:  1, css: "css/sepiaFW-avatar-classic.css"},
+			"Classy":				{id:  6, css: "css/sepiaFW-avatar-classic-cool.css"},
+			"ILA 9000":				{id:  2, css: "css/sepiaFW-avatar-ILA.css"},
+			"ILA O-Five Tower":		{id:  7, css: "css/sepiaFW-avatar-ILA-o-five-1.css", base: 2},
+			"ILA O-Five Floppy":	{id:  8, css: "css/sepiaFW-avatar-ILA-o-five-2.css", base: 2},
+			"ILA O-Five Tiny":		{id:  9, css: "css/sepiaFW-avatar-ILA-o-five-3.css", base: 2},
+			"Star Control": 		{id:  3, css: "css/sepiaFW-avatar-star-control.css"},
+			"S-Tech":				{id:  10, css: "css/sepiaFW-avatar-s-tech.css"},
+			"Flaming Squirrel":		{id:  4, css: "css/sepiaFW-avatar-flaming-squirrel.css"},
+			"The Dots":				{id:  5, css: "css/sepiaFW-avatar-dots.css"},
+			"Proto v1.0":			{id:  11, css: "css/sepiaFW-avatar-proto.css"}
+			//next: 12
+		}
+		var skinNames = Object.keys(skins);
+		var askin = SepiaFW.tools.getURLParameter("skinId") || SepiaFW.data.get("activeSkin") || "1";
+		var defaultAvatar = "1";
+		if (!isNaN(+askin)) askin = +askin;
+		else askin = skins[askin].id;
+		var aSkinBase;
+		for (var i=0; i<skinNames.length; i++){
+			var id = skins[skinNames[i]].id;
+			if (id == askin){
+				aSkinBase = skins[skinNames[i]].base || "";
+				break;
+			}
+		}
+		for (var i=0; i<skinNames.length; i++){
+			var id = skins[skinNames[i]].id;
+			var baseId = skins[skinNames[i]].base || "";
+			var r = (askin == id || id == aSkinBase)? "stylesheet" : "stylesheet alternate";
+			var t = (askin == id || id == aSkinBase)? "main" : "";
+			var d = (askin == id || id == aSkinBase)? "" : "disabled";
+			if (askin == id) defaultAvatar = skins[skinNames[i]].avatar;
+			document.write("<link rel='" + r + "' href='" + skins[skinNames[i]].css + "' class='sepiaFW-style-skin' title='" + t + "' "
+				+ "data-id='" + id + "' " + "data-base='" + baseId + "' "
+				+ "data-name='" + skinNames[i] + "' "
+				+ "data-customizable='" + (skins[skinNames[i]].customizable || "false") + "' "
+				+ "data-skin-style='" + (skins[skinNames[i]].skinStyle || "auto") + "' "
+				+ "data-avatar='" + skins[skinNames[i]].avatar + "' "
+				+ d + ">");
+		}
+		var avatarNames = Object.keys(avatars);
+		var aav = SepiaFW.data.get("activeAvatar") || defaultAvatar;
+		if (!isNaN(+aav)) aav = +aav;
+		else aav = avatars[aav].id;
+		var aAvBase;
+		for (var i=0; i<avatarNames.length; i++){
+			var id = avatars[avatarNames[i]].id;
+			if (id == aav){
+				aAvBase = avatars[avatarNames[i]].base || "";
+				break;
+			}
+		}
+		for (var i=0; i<avatarNames.length; i++){
+			var id = avatars[avatarNames[i]].id;
+			var base = avatars[avatarNames[i]].base || "";
+			var r = (aav == id || id == aAvBase)? "stylesheet" : "stylesheet alternate";
+			var t = (aav == id || id == aAvBase)? "main" : "";
+			var d = (aav == id || id == aAvBase)? "" : "disabled";
+			document.write("<link rel='" + r + "' href='" + avatars[avatarNames[i]].css + "' class='sepiaFW-style-avatar' title='" + t + "' "
+				+ "data-id='" + id + "' " + "data-base='" + base + "' " + "data-name='" + avatarNames[i] + "' " + d + ">");
+		}
+		SepiaFW.debug.info("Config - Loaded skin: " + askin + " - Loaded avatar: " + aav);
+	})();
+</script>
+<!-- START JS -->
+<script src="scripts/jquery-3.4.1.min.js"></script>
+<!--<script src="https://code.jquery.com/jquery-3.1.1.min.js" integrity="sha256-hVVnYaiADRTO2PzUGmuLJr8BLUSjGIZsDYGmIJLv2b8=" crossorigin="anonymous"></script>-->
+<script src="scripts/sjcl.js"></script>
+<script src="scripts/hammer.min.js"></script>
+<script src="scripts/hammer-time.min.js"></script>
+<script src="scripts/svg-inject.min.js"></script>
+<script src="scripts/purify.min.js"></script>
+<script>if (!SepiaFW.config.uiIsIE11){
+	document.write('<script src="scripts/visualization/uPlot.iife.min.js?v=1.5.2"><\/script>');
+	document.write('<link rel="stylesheet" href="scripts/visualization/uPlot.min.css?v=1.5.2">');
+	document.write('<script src="scripts/visualization/uPlot-lazy.min.js?v=0.9.2"><\/script>');
+	document.write('<script src="scripts/visualization/uPlot-lazy-heatmap.min.js?v=0.9.2"><\/script>');
+}</script>
+
+<!-- SEPIA -->
+<script src="scripts/clexi-0.9.1.js"></script>
+<script src="scripts/sepiaFW.ui.js"></script>
+<script src="scripts/sepiaFW.ui.build.js"></script>
+<script src="scripts/sepiaFW.ui.animate.js"></script>
+<script src="scripts/sepiaFW.ui.notify.js"></script>
+<script src="scripts/sepiaFW.ui.carousel.js"></script>
+<script src="scripts/sepiaFW.ui.dragDrop.js"></script>
+<script src="scripts/sepiaFW.ui.myView.js"></script>
+<script src="scripts/sepiaFW.ui.events.js"></script>
+<script src="scripts/sepiaFW.ui.actions.js"></script>
+<script src="scripts/sepiaFW.ui.cards.embed.js"></script>
+<script src="scripts/sepiaFW.ui.cards.js"></script>
+<script src="scripts/sepiaFW.ui.plot.js"></script>
+<script src="scripts/sepiaFW.ui.customButtons.js"></script>
+<script src="scripts/sepiaFW.ui.virtualKeyboard.js"></script>
+<script src="scripts/sepiaFW.background.js"></script>
+<script src="scripts/sepiaFW.account.js"></script>
+<script src="scripts/sepiaFW.account.contacts.js"></script>
+<script src="scripts/sepiaFW.assistant.js"></script>
+<script src="scripts/sepiaFW.geocoder.js"></script>
+<script>if (!SepiaFW.config.uiIsIE11){
+	document.write('<script src="scripts/sepiaFW.webAudio.js?v=0.9.11"><\/script>');
+}</script>
+<script src="scripts/sepiaFW.audio.js"></script>
+<script src="scripts/sepiaFW.audio.effects.js"></script>
+<script src="scripts/sepiaFW.audioRecorder.js"></script>
+<script src="scripts/sepiaFW.speechAudioProcessor.js"></script>
+<script src="scripts/sepiaFW.speechRecognition.js"></script>
+<script src="scripts/sepiaFW.speechSynthesis.js"></script>
+<script src="scripts/sepiaFW.speech.js"></script>
+<script src="scripts/sepiaFW.webSocket.js"></script>
+<script src="scripts/sepiaFW.webSocket.channels.js"></script>
+<script src="scripts/sepiaFW.files.js"></script>
+<script src="scripts/sepiaFW.frames.js"></script>
+<script src="scripts/sepiaFW.teach.js"></script>
+<script src="scripts/sepiaFW.offline.js"></script>
+<script src="scripts/sepiaFW.alwaysOn.js"></script>
+<script src="scripts/sepiaFW.inputControls.cmdl.js"></script>
+<script src="scripts/sepiaFW.inputControls.js"></script>
+<script src="scripts/sepiaFW.wakeTriggers.js"></script>
+<script src="scripts/sepiaFW.wakeWordSettings.js"></script>
+<script src="scripts/sepiaFW.embedded.nlu.js"></script>
+<script src="scripts/sepiaFW.embedded.services.js"></script>
+<script src="scripts/sepiaFW.android.js"></script>
+<script src="scripts/sepiaFW.client.controls.js"></script>
+<script src="scripts/sepiaFW.clexi.js"></script>
+<script type="text/javascript">
+
+	//get cordova via URL parameter
+	var isCordova = SepiaFW.tools.isURLParameterTrue('cordova');
+
+	//start-up actions (and buffered local notifications)
+	function handleUrlParameterActions(isDemo, url){
+		//get
+		var requestViaUrl;
+		var shareViaUrl;
+		var openView;
+		if (url){
+			requestViaUrl = SepiaFW.tools.getURLParameterFromUrl(url, 'q');
+			shareViaUrl = SepiaFW.tools.getURLParameterFromUrl(url, 'share');
+			openView = SepiaFW.tools.getURLParameterFromUrl(url, 'view');
+		}else{
+			requestViaUrl = SepiaFW.tools.getURLParameter('q');
+			shareViaUrl = SepiaFW.tools.getURLParameter('share');
+			openView = SepiaFW.tools.getURLParameter('view');
+		}
+
+		//Url request (q)
+		if (requestViaUrl){
+			SepiaFW.client.handleRequestViaUrl(requestViaUrl);
+		}
+		//Share data (share)
+		if (shareViaUrl){
+			SepiaFW.client.handleShareViaUrl(shareViaUrl);
+		}
+		//Open view or frame (view)
+		if (openView){
+			SepiaFW.debug.log("Requested view via URL parameter:", openView);
+			SepiaFW.ui.openViewOrFrame(openView);
+		}
+		//NOTE: compare to deeplinks in index.js
+	}
+	function handleDeeplinksIntentsAndNotifications(isDemo){
+		//get some Cordova transfer stuff from localStorage
+		if (isCordova && "localStorage" in window){
+			//get
+			var deeplinkAction;
+			var dlActionString = localStorage.getItem("sepia-deeplink-intent");
+			if (dlActionString){
+				deeplinkAction = JSON.parse(dlActionString);
+				localStorage.removeItem("sepia-deeplink-intent");
+			}
+			var localNotification;
+			var lnString = localStorage.getItem("sepia-local-note");
+			if (lnString){
+				localNotification = JSON.parse(lnString);
+				localStorage.removeItem("sepia-local-note");
+			}
+			var androidIntent;
+			var andiString = localStorage.getItem("sepia-android-intent");
+			if (andiString){
+				androidIntent = JSON.parse(andiString);
+				localStorage.removeItem("sepia-android-intent");
+			}
+			//handle
+			if (deeplinkAction){
+				//Deeplink
+				app.onUniversalLink(deeplinkAction);
+			}
+			if (androidIntent){
+				//Android Intent
+				app.onAndroidIntent(androidIntent);
+			}
+			if (localNotification){
+				//Local notification
+				app.onLocalNotification(localNotification);
+			}
+		}
+	}
+	function handleNotificationTriggers(isDemo){
+		//get some Cordova transfer stuff from localStorage
+		if (isCordova && "localStorage" in window){
+			//get
+			var triggeredLocalNotifications;
+			var lnString = localStorage.getItem("sepia-local-notes-triggered");
+			if (lnString && lnString.indexOf("[") == 0){
+				triggeredLocalNotifications = JSON.parse(lnString);
+				localStorage.removeItem("sepia-local-notes-triggered");
+			}
+			//handle
+			if (triggeredLocalNotifications){
+				//Call handler for each
+				triggeredLocalNotifications.forEach(function(notification){
+					app.onLocalNotificationTriggered(notification);
+				});
+			}
+		}
+	}
+
+	//define app setup (called either here (index.html) or in cordova device-ready (index.js)
+	function appSetup(readyCallback){
+		//get some more settings via URL parameters
+		var isTest = SepiaFW.tools.isURLParameterTrue('isTest');
+		var hostParam = SepiaFW.tools.getURLParameter('host');
+
+		//is headless app?
+		SepiaFW.config.isUiHeadless = SepiaFW.tools.isURLParameterTrue("isHeadless");
+		if (SepiaFW.config.isUiHeadless){
+			//add CSS class
+			document.documentElement.className += " sepiaFW-headless-app";
+			//note: is allowed to overwrite user pref.
+			SepiaFW.config.loadSettingsForHeadlessMode();
+		}
+		//... or enable auto-setup
+		SepiaFW.config.autoSetup = SepiaFW.tools.isURLParameterTrue("autoSetup");
+		if (!SepiaFW.config.isUiHeadless && SepiaFW.config.autoSetup){
+			//note: is allowed to overwrite user pref.
+			SepiaFW.config.loadSettingsForHeadlessMode();
+		}
+
+		//prepare plugins
+		SepiaFW.buildSepiaFwPlugins();
+
+		//host URL for deeplinks
+		SepiaFW.client.deeplinkHostUrl = "https://b07z.net/dl/sepia/index.html";
+		SepiaFW.client.handleUrlParameterActions = handleUrlParameterActions;
+
+		//set specific language dependent frames (pages)
+		SepiaFW.frames.setLocalPage('tutorial.html', "de", 'tutorial-de.html');
+	
+		//set endpoints
+		var config = new Object();
+		var restoreHostOrDefault = hostParam || SepiaFW.data.getPermanent("host-name");
+		if (!restoreHostOrDefault){
+			if (window.location.pathname.indexOf("/sepia/assist/") >= 0){
+				restoreHostOrDefault = window.location.protocol + "//" + window.location.host + window.location.pathname.replace(/(.*\/sepia)\/assist\/.*/, "$1");
+			}else if (window.location.host.indexOf(":20721") > 0){
+				restoreHostOrDefault = window.location.protocol + "//" + window.location.hostname;
+			}else{
+				restoreHostOrDefault = "localhost";	//or e.g. "my-server.example.org/sepia"
+			}
+			SepiaFW.debug.log("Config: guessed hostname=" + restoreHostOrDefault);
+		}
+		SepiaFW.config.setHostName(restoreHostOrDefault, true);
+		//try to load host, e.g.:
+		//- "localhost" (direct links),
+		//- "192.168.0.99" or "api.example.com" (direct links),
+		//- "192.168.0.99/sepia" or "api.example.com/sepia" (with "/sepia" path -> proxy links)
+		SepiaFW.config.setEndPoints(restoreHostOrDefault, undefined, isTest);
+
+		//Before setup - to get e.g. app type (Android, iOS etc.)
+		SepiaFW.ui.beforeSetup();
+		
+		//Device ID
+		var restoreDeviceIdOrDefault = SepiaFW.data.getPermanent('deviceId') || SepiaFW.ui.getDefaultDeviceId();
+		SepiaFW.config.setDeviceId(restoreDeviceIdOrDefault, true);
+				
+		//set privacy policy link
+		SepiaFW.config.privacyPolicyUrl = document.getElementById("sepiaFW-login-policy-btn").href;
+
+		//add one-time onActive actions (actions triggered after client is ready, e.g. user has chat-channel)
+        SepiaFW.client.addOnActiveOneTimeAction(function(){
+			//Check for default start-up view
+			var startUpView = SepiaFW.data.get('defaultStartUpView');
+			if (startUpView && startUpView != "default"){
+				//NOTE: this can be overwritten right away by URL parameter or deeplinks (see below)
+				SepiaFW.debug.log("Requested view via start-up setting:", startUpView);
+				SepiaFW.ui.openViewOrFrame(startUpView);
+			}
+			//Url actions
+			handleUrlParameterActions(SepiaFW.client.isDemoMode());
+			//Deeplinks and local notifications
+			handleDeeplinksIntentsAndNotifications(SepiaFW.client.isDemoMode());
+			
+			//check server version
+			SepiaFW.client.getServerInfo(function(info){
+				if (!SepiaFW.client.checkServerVersion(info)){
+					SepiaFW.ui.showInfo(SepiaFW.local.g('serverVersionTooLow') + " Target: v" + SepiaFW.ui.requiresServerVersion + ", found: v" + info.version);
+					SepiaFW.debug.error("SEPIA Assist-Server version (low): " + info.version + " < " + SepiaFW.ui.requiresServerVersion);
+				}else{
+					SepiaFW.debug.log("SEPIA Assist-Server version (good): " + info.version);
+				}
+			});
+		});
+
+		//add one-time onActive actions that should run before my-view update
+		SepiaFW.client.addOnActivePreUpdateOneTimeAction(function(){
+			//read-out of triggered events queue
+			handleNotificationTriggers(SepiaFW.client.isDemoMode());
+		});
+		
+		//what happens after login?
+		SepiaFW.account.afterLogin = function(){
+			//check language support
+			if (!SepiaFW.local.getSupportedAppLanguages().find(function(lc){ 
+				return (!lc.experimental && lc.value == SepiaFW.config.appLanguage);
+			})){
+				var langInfoMsg = "Selected language code '" + SepiaFW.config.appLanguage  + "' is not fully supported yet.";
+				SepiaFW.debug.error(langInfoMsg);
+				SepiaFW.ui.showInfo(langInfoMsg + " Please use for development only! " 
+					+ "If you want to help implementing this language please " 
+					+ "<a href='https://github.com/SEPIA-Framework/sepia-docs/discussions' target=_blank>start or join the discussion</a>.");
+			}
+
+			if (SepiaFW.client.isDemoMode()){
+				//SepiaFW.ui.showInfo(SepiaFW.local.g('demoMode'), true);
+				var demoMsg = SepiaFW.account.isSetupMode()? SepiaFW.local.g('setupMode') : SepiaFW.local.g('demoMode');
+				SepiaFW.ui.showCustomChatMessage(demoMsg, { 
+					channelId: 'info',
+					timeUNIX: Date.now()
+				}, {
+					displayOptions: { beSilent: (SepiaFW.account.getTestUserType() == 2) }
+				});
+				//pseudo client - usually handled by client.startClient()
+				SepiaFW.client.buildUI();
+				SepiaFW.client.onActive();
+				SepiaFW.client.welcomeActions(true);
+			}else{
+				SepiaFW.client.ping(
+					//success
+					function(data){
+						//Hide debug stuff O_O
+						$('#sepiaFW-colorRefBox').hide();
+						//TODO: startClient is a required method, maybe move it to core and replace it with 'client.onActive'?
+						SepiaFW.client.startClient(); 		//includes: buildUI, onActive and welcomeActions
+						connectionFailAutoActionTime = 10000;
+					},
+					//fail: no connection to chat-server - note: on mobile this might trigger although network in general is down
+					function(data){ doThisOnConnectionFail(data) },
+					//fail: no connection at all (network problems) - optional, default: OK, TRY AGAIN
+					function(data){ doThisOnConnectionFail(data) }
+				);
+			}
+		}
+		function doThisOnConnectionFail(data){
+			SepiaFW.ui.showPopup(SepiaFW.local.g('noConnectionToServer'), {
+				buttonOneName : SepiaFW.local.g('tryAgain'),
+				buttonOneAction : function(){
+					//repeat this
+					SepiaFW.account.afterLogin();
+				},
+				buttonTwoName : SepiaFW.local.g('continueOffline'),
+				buttonTwoAction : function(){
+					//offline notice
+					SepiaFW.ui.showCustomChatMessage(SepiaFW.local.g('noConnectionToAssistant'), { 
+						channelId: 'info'
+					});
+					//get offline welcome help anyway
+					SepiaFW.client.welcomeActions(true);
+				},
+				autoAction: true,
+				autoActionIndex: 1,
+				autoActionTargetTime: connectionFailAutoActionTime,
+				popupId: "afterLoginConnectionFail"
+			});
+			//increase each time until max.
+			if (connectionFailAutoActionTime < maxConnectionFailAutoActionTime){
+				connectionFailAutoActionTime += 5000;
+			}
+		}
+		var connectionFailAutoActionTime = 10000;
+		var maxConnectionFailAutoActionTime = 45000;
+		
+		//load UI
+		SepiaFW.ui.setup(function(){
+			//after setup:
+			
+			//load login
+			SepiaFW.account.setupLoginBox();
+
+			//ready event
+			if (readyCallback) readyCallback();
+		});
+	}
+	
+	//SETUP via browser or cordova
+	function appStart(){
+		if (isCordova){
+			document.write(unescape(
+				'%3Cscript src="cordova.js"%3E%3C/script%3E'+
+				'%3Cscript src="js/index.js"%3E%3C/script%3E'
+			));
+			//NOTE: calls 'appSetup()' via index.js
+			//TODO: use service worker for 'Web Periodic Background Synchronization API'?
+
+		}else{
+			//register service worker in non-Cordova app ONLY if pwa=true ... for now
+			var noSW = !!window.location.href.match(/(&|\?)(noSW)=true(&|$)/);
+			var pwa = !!window.location.href.match(/(&|\?)(pwa)=true(&|$)/);
+			if('serviceWorker' in navigator){
+				//skip service worker? Some clients don't really like it
+				if (pwa && noSW){
+					SepiaFW.debug.log("Service Worker: Skipped via 'noSW=true' URL param.");
+				}else if (pwa){
+					var scope = location.pathname.replace(/(.*\/).*?\.html$/, "$1");
+					navigator.serviceWorker
+						.register(scope + 'sw.js', {scope: scope}) 		//we may revert this back to simply "./sw.js"
+						.then(function(registration){ 
+							SepiaFW.debug.log('Service Worker: Registered for scope: ' + scope);
+							window.sepiaClientSwRegistration = registration;
+							//register notification listener
+							navigator.serviceWorker.addEventListener("message", function(ev){
+								if (SepiaFW.ui.notification && SepiaFW.events){
+									SepiaFW.ui.notification.handleServiceWorkerMessage(ev.data);
+								}else{
+									SepiaFW.debug.error("Service Worker: Missed notification action. App not ready yet?");
+								}
+							});
+						}, function(err){
+							SepiaFW.debug.error('Service Worker: Failed to register for scope: ' + scope, err);
+						});
+				}else{
+					SepiaFW.debug.log("Service Worker: Not enabled (you can use 'pwa=true' URL param.)");
+				}
+				//we still check if a worker exists
+				navigator.serviceWorker.ready.then(function(registration){
+					if (!window.sepiaClientSwRegistration && !pwa){
+						SepiaFW.debug.log('Service Worker: Registered after initial skip (or was never closed).');
+						window.sepiaClientSwRegistration = registration;
+					}
+					if (noSW){
+						SepiaFW.debug.error("Service Worker: Trying to unregister existing SW to comply with 'noSW' param.");
+						registration.unregister().then(function(boolean){
+							SepiaFW.debug.log('Service Worker: Unregistered!');
+						});
+					}
+				});
+			}else{
+				SepiaFW.debug.log('Service Worker: Not available');
+			}
+
+			//call setup
+			appSetup();		//NOTE: supports additional 'readyCallback'
+		}
+	}
+	appStart();
+
+</script>
+<script src="css/googleMaterialIcons.js"></script> <!-- glyph table for icons -->
+<!-- Plugins -->
+<!-- Remove inline styles for loading -->
+<script>
+	document.documentElement.classList.remove("app-loading");
+	document.getElementById("sepiaFW-main-window").classList.remove("app-loading");
+	document.getElementById("sepiaFW-login-box").classList.remove("app-loading");
+</script>
+</body>
+</html>

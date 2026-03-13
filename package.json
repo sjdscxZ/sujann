@@ -1,0 +1,10 @@
+{
+  "name": "sepia-mobile-server",
+  "version": "1.0.0",
+  "description": "Local server to run SEPIA HTML client app on your phone",
+  "scripts": {
+    "start": "node server.js",
+    "install-deps": "npm install"
+  },
+  "dependencies": {}
+}
