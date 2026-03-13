@@ -10,5 +10,10 @@ if [ ! -d "sepia-html-client-app/www" ]; then
   git clone --depth=1 https://github.com/SEPIA-Framework/sepia-html-client-app.git
 fi
 
-echo "Starting server..."
+if [ ! -f "cert.pem" ] || [ ! -f "cert.key" ]; then
+  echo "No TLS cert found — generating one..."
+  bash gen-cert.sh
+fi
+
+echo "Starting HTTPS server..."
 node server.js

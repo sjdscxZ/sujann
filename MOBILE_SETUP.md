@@ -3,63 +3,75 @@
 ## Quick Start
 
 1. Make sure your phone and this computer are on the **same WiFi network**.
-2. Run the server:
+2. Run the server (generates a TLS cert automatically on first run):
    ```bash
    bash start-mobile.sh
    ```
-3. The terminal will print a URL like:
+3. The terminal will print URLs like:
    ```
-   http://192.168.x.x:8080
+   eth0:  https://192.168.x.x:8443
    ```
-4. Open that URL in your phone's browser.
+4. Open that `https://` URL in your phone's browser.
+5. Accept the self-signed certificate warning (one-time step — see below).
 
 ---
 
-## Android
+## Why HTTPS?
 
-### Option A — Browser (easiest)
-1. Open Chrome and navigate to `http://<your-local-ip>:8080`
-2. Tap the **⋮ menu → "Add to Home screen"** to install as a PWA.
-
-### Option B — Install the official APK
-Download from the [SEPIA releases page](https://github.com/SEPIA-Framework/sepia-installation-and-setup/releases)
-and install directly (enable "Install from unknown sources" if prompted).
+SEPIA is a voice assistant. Mobile browsers **block microphone access on plain HTTP**.
+The server uses a self-signed TLS certificate so voice input works on your phone.
 
 ---
 
-## iPhone / iOS
+## Accepting the Self-Signed Certificate
 
-1. Open **Safari** (must be Safari for PWA install to work).
-2. Navigate to `http://<your-local-ip>:8080`
-3. Tap the **Share icon → "Add to Home Screen"**.
-4. The app will appear on your home screen as a full-screen web app.
+### Android (Chrome)
+1. Tap **Advanced**
+2. Tap **Proceed to `<ip>` (unsafe)**
 
-> Note: iOS only supports PWA install through Safari — Chrome/Firefox on iOS won't show the "Add to Home Screen" option.
+### iPhone (Safari)
+1. Tap **Show Details**
+2. Tap **visit this website**
+3. Tap **Visit Website** in the confirmation dialog
+
+You only need to do this once per browser.
+
+---
+
+## Installing as a Home Screen App (PWA)
+
+### Android — Chrome
+1. Open the HTTPS URL in Chrome.
+2. Tap **⋮ → "Add to Home screen"** (or the install banner if it appears).
+
+### iPhone — Safari
+1. Open the HTTPS URL in **Safari** (must be Safari).
+2. Tap the **Share icon** → **"Add to Home Screen"**.
+
+> iOS only supports PWA install via Safari.
 
 ---
 
 ## First-Time SEPIA Configuration
 
-After opening the app on your phone you'll need to connect it to a SEPIA server:
+After opening the app tap the **gear icon** and set your server URL:
 
-1. Tap the **gear icon** (settings) in the app.
-2. Under **Custom Server** enter the URL of your SEPIA-Home server, e.g.:
-   ```
-   http://192.168.x.x:20721
-   ```
-   Or use the public demo server (limited features).
-3. Tap **Save** and then **Connect**.
+- **Your own SEPIA-Home server:** `http://192.168.x.x:20721`
+- **Public demo (limited):** leave the default
+
+Tap **Save → Connect**.
 
 ### No SEPIA server yet?
-- Use the online demo: https://sepia-framework.github.io/app/index.html
-- Or set up SEPIA-Home: https://github.com/SEPIA-Framework/sepia-installation-and-setup
+- Online demo: https://sepia-framework.github.io/app/index.html
+- Set up SEPIA-Home: https://github.com/SEPIA-Framework/sepia-installation-and-setup
 
 ---
 
-## Changing the Port
+## Regenerating the Certificate
 
+The cert is valid for 365 days. To regenerate:
 ```bash
-PORT=3000 node server.js
+bash gen-cert.sh
 ```
 
 ---
@@ -68,6 +80,9 @@ PORT=3000 node server.js
 
 | File | Purpose |
 |------|---------|
-| `server.js` | Node.js HTTP server that serves `sepia-html-client-app/www` |
-| `start-mobile.sh` | Helper script — clones the repo if missing, then starts the server |
-| `sepia-html-client-app/` | Cloned SEPIA web app source |
+| `server.js` | HTTPS server serving `sepia-html-client-app/www` on port 8443; HTTP on 8080 redirects to HTTPS |
+| `start-mobile.sh` | One-command launcher — clones app and generates cert if missing |
+| `gen-cert.sh` | Generates `cert.pem` / `cert.key` (self-signed, 365 days) |
+| `cert.pem` | TLS certificate (committed, safe to share) |
+| `cert.key` | TLS private key (**gitignored**, stays local) |
+| `sepia-html-client-app/` | SEPIA HTML client app source |

@@ -1,14 +1,21 @@
 #!/usr/bin/env node
 // Local server to serve SEPIA HTML client app over your network
-// Access from your phone at: http://<your-local-ip>:8080
+// Runs HTTPS (required for microphone/voice on mobile) + HTTP redirect
+//
+// Access from your phone at: https://<your-local-ip>:8443
+// Accept the self-signed cert warning once, then voice features will work.
 
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
+const https = require('https');
+const http  = require('http');
+const fs    = require('fs');
+const path  = require('path');
+const os    = require('os');
 
-const PORT = process.env.PORT || 8080;
-const WWW_DIR = path.join(__dirname, 'sepia-html-client-app', 'www');
+const HTTPS_PORT = process.env.PORT      || 8443;
+const HTTP_PORT  = process.env.HTTP_PORT || 8080;
+const WWW_DIR    = path.join(__dirname, 'sepia-html-client-app', 'www');
+const CERT_KEY   = path.join(__dirname, 'cert.key');
+const CERT_PEM   = path.join(__dirname, 'cert.pem');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -42,8 +49,8 @@ function getLocalIPs() {
   return ips;
 }
 
-const server = http.createServer((req, res) => {
-  let urlPath = req.url.split('?')[0]; // strip query string
+function handleRequest(req, res) {
+  let urlPath = req.url.split('?')[0];
   if (urlPath === '/') urlPath = '/index.html';
 
   const filePath = path.join(WWW_DIR, urlPath);
@@ -74,20 +81,42 @@ const server = http.createServer((req, res) => {
     });
     res.end(data);
   });
-});
+}
 
-server.listen(PORT, '0.0.0.0', () => {
+// HTTPS server (required for microphone on mobile)
+let tlsOptions;
+try {
+  tlsOptions = {
+    key:  fs.readFileSync(CERT_KEY),
+    cert: fs.readFileSync(CERT_PEM),
+  };
+} catch (e) {
+  console.error('TLS cert not found. Run: bash gen-cert.sh');
+  process.exit(1);
+}
+
+const httpsServer = https.createServer(tlsOptions, handleRequest);
+httpsServer.listen(HTTPS_PORT, '0.0.0.0', () => {
   const localIPs = getLocalIPs();
   console.log('\n=== SEPIA Mobile Server ===\n');
   console.log(`Serving: ${WWW_DIR}`);
-  console.log(`\nAccess on THIS device: http://localhost:${PORT}`);
+  console.log(`\nAccess on THIS device: https://localhost:${HTTPS_PORT}`);
   if (localIPs.length > 0) {
     console.log('\nAccess from your PHONE (same WiFi):');
     for (const { name, address } of localIPs) {
-      console.log(`  ${name}: http://${address}:${PORT}`);
+      console.log(`  ${name}:  https://${address}:${HTTPS_PORT}`);
     }
-  } else {
-    console.log('\nCould not detect local IP. Make sure your phone is on the same WiFi.');
   }
-  console.log('\nPress Ctrl+C to stop.\n');
+  console.log('\n[!] First visit: your browser will warn about the self-signed cert.');
+  console.log('    On Android Chrome: tap "Advanced" -> "Proceed to site"');
+  console.log('    On iOS Safari:     tap "Show Details" -> "visit this website"\n');
+  console.log('Press Ctrl+C to stop.\n');
 });
+
+// HTTP server redirects to HTTPS so plain http:// links still work
+const httpServer = http.createServer((req, res) => {
+  const host = (req.headers.host || '').replace(/:\d+$/, '');
+  res.writeHead(301, { Location: `https://${host}:${HTTPS_PORT}${req.url}` });
+  res.end();
+});
+httpServer.listen(HTTP_PORT, '0.0.0.0');
